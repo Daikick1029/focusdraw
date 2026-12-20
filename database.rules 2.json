@@ -1,0 +1,73 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "publicRooms": {
+      ".read": "auth != null && auth.token.email.matches(/^[a-z0-9_]{3,20}@focuschat[.]example[.]com$/)",
+      "$code": {
+        ".write": "auth != null && auth.token.email.matches(/^[a-z0-9_]{3,20}@focuschat[.]example[.]com$/) && ((!data.exists() && newData.child('owner').val() === auth.uid) || (data.exists() && !newData.exists() && (data.child('owner').val() === auth.uid || !root.child('rooms/' + $code).exists())))"
+      }
+    },
+    "ownRooms": {
+      "$uid": {
+        ".read": "auth != null && $uid === auth.uid",
+        ".write": "auth != null && $uid === auth.uid"
+      }
+    },
+    "focusdrawAdmins": {
+      "$uid": {
+        ".read": "auth != null && $uid === auth.uid"
+      }
+    },
+    "rooms": {
+      "$code": {
+        ".read": "auth != null && auth.token.email.matches(/^[a-z0-9_]{3,20}@focuschat[.]example[.]com$/)",
+        ".write": "auth != null && !newData.exists() && (data.child('meta/owner').val() === auth.uid || (auth.token.email === 'syuryo@focuschat.example.com' || auth.token.email === 'daikick@focuschat.example.com') || root.child('focusdrawAdmins/' + auth.uid).exists() || data.child('active').val() < now - 604800000)",
+        "meta": {
+          ".write": "auth != null && auth.token.email.matches(/^[a-z0-9_]{3,20}@focuschat[.]example[.]com$/) && !data.exists() && newData.child('owner').val() === auth.uid",
+          ".validate": "newData.child('name').isString() && newData.child('name').val().length >= 1 && newData.child('name').val().length <= 30"
+        },
+        "active": {
+          ".write": "auth != null && auth.token.email.matches(/^[a-z0-9_]{3,20}@focuschat[.]example[.]com$/)",
+          ".validate": "newData.isNumber()"
+        },
+        "ops": {
+          ".write": "auth != null && auth.token.email.matches(/^[a-z0-9_]{3,20}@focuschat[.]example[.]com$/) && (root.child('rooms/' + $code + '/meta/owner').val() === auth.uid || (auth.token.email === 'syuryo@focuschat.example.com' || auth.token.email === 'daikick@focuschat.example.com') || root.child('focusdrawAdmins/' + auth.uid).exists()) && !newData.exists()",
+          "$id": {
+            ".write": "auth != null && auth.token.email.matches(/^[a-z0-9_]{3,20}@focuschat[.]example[.]com$/) && ((!data.exists() && newData.child('u').val() === auth.uid && root.child('rooms/' + $code + '/presence/' + auth.uid).exists() && !root.child('rooms/' + $code + '/kicked/' + auth.uid).exists()) || (data.exists() && !newData.exists() && (data.child('u').val() === auth.uid || (root.child('rooms/' + $code + '/meta/owner').val() === auth.uid || (auth.token.email === 'syuryo@focuschat.example.com' || auth.token.email === 'daikick@focuschat.example.com') || root.child('focusdrawAdmins/' + auth.uid).exists()))))",
+            ".validate": "newData.hasChildren(['t','u']) && (newData.child('t').val() === 's' || newData.child('t').val() === 'f' || newData.child('t').val() === 'm') && (newData.child('t').val() === 'm' || (newData.child('c').isString() && newData.child('c').val().length === 7)) && !newData.child('p/4000').exists()"
+          }
+        },
+        "chat": {
+          ".indexOn": [
+            "at"
+          ],
+          "$id": {
+            ".write": "auth != null && auth.token.email.matches(/^[a-z0-9_]{3,20}@focuschat[.]example[.]com$/) && ((!data.exists() && newData.child('u').val() === auth.uid && root.child('rooms/' + $code + '/presence/' + auth.uid).exists() && !root.child('rooms/' + $code + '/kicked/' + auth.uid).exists() && newData.child('m').isString() && newData.child('m').val().length >= 1 && newData.child('m').val().length <= 200 && newData.child('at').isNumber()) || (data.exists() && !newData.exists() && ((root.child('rooms/' + $code + '/meta/owner').val() === auth.uid || (auth.token.email === 'syuryo@focuschat.example.com' || auth.token.email === 'daikick@focuschat.example.com') || root.child('focusdrawAdmins/' + auth.uid).exists()) || data.child('at').val() < now - 259200000)))"
+          }
+        },
+        "presence": {
+          "$uid": {
+            ".write": "auth != null && (($uid === auth.uid && (!newData.exists() || !root.child('rooms/' + $code + '/kicked/' + auth.uid).exists())) || (!newData.exists() && (root.child('rooms/' + $code + '/meta/owner').val() === auth.uid || (auth.token.email === 'syuryo@focuschat.example.com' || auth.token.email === 'daikick@focuschat.example.com') || root.child('focusdrawAdmins/' + auth.uid).exists())))"
+          }
+        },
+        "watch": {
+          "$uid": {
+            ".write": "auth != null && $uid === auth.uid"
+          }
+        },
+        "kicked": {
+          "$uid": {
+            ".write": "auth != null && auth.token.email.matches(/^[a-z0-9_]{3,20}@focuschat[.]example[.]com$/) && (root.child('rooms/' + $code + '/meta/owner').val() === auth.uid || (auth.token.email === 'syuryo@focuschat.example.com' || auth.token.email === 'daikick@focuschat.example.com') || root.child('focusdrawAdmins/' + auth.uid).exists())"
+          }
+        },
+        "live": {
+          "$uid": {
+            ".write": "auth != null && $uid === auth.uid && (!newData.exists() || (root.child('rooms/' + $code + '/presence/' + auth.uid).exists() && !root.child('rooms/' + $code + '/kicked/' + auth.uid).exists()))",
+            ".validate": "newData.child('x').isNumber() && newData.child('y').isNumber() && newData.child('n').isString() && newData.child('n').val().length <= 40"
+          }
+        }
+      }
+    }
+  }
+}
