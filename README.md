@@ -1,2 +1,3 @@
 # focusdraw
-focuschat系列の絵チャット
+focuschat系列の絵チャットだぜ
+入ってるindex.htmlを何かしらのサイトでデプロイしてくれたら使えます
